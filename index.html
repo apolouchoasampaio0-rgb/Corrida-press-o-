@@ -385,15 +385,15 @@ function loja(){
 }
 function entrar(){antesOf=modo;rodava=rodando;rodando=false;v=0;ir('oficina');$('oficina').hidden=false;$('acao').innerHTML='';loja()}
 $('sOf').onclick=()=>{$('oficina').hidden=true;rodando=rodava;if(antesOf=='jogo'){px=of.x;pz=of.z+14;h=camH=Math.PI;ir('jogo')}else ir(antesOf)};
-let estado='';
+let estado='';var aPe=false;
 function botoes(){
-  const naOf=Math.hypot(px-of.x,pz-of.z)<9;
-  perto=Math.abs(v)<6&&povo.find(n=>n!=carona&&n.m.position.distanceTo(meu.position)<7)||null;
+  const naOf=!aPe&&Math.hypot(px-of.x,pz-of.z)<9;
+  perto=Math.abs(v)<6&&povo.find(n=>n!=carona&&Math.hypot(n.m.position.x-px,n.m.position.z-pz)<7)||null;
   const e=modo!='jogo'?'':[naOf,perto&&povo.indexOf(perto),!!carona].join();
   if(e==estado)return;estado=e;$('acao').innerHTML='';if(!e)return;
   if(naOf)botao('acao','🔧 Entrar na oficina',entrar,'');
-  if(perto){const n=perto;let i=0;botao('acao','💬 Conversar',ev=>ev.target.textContent=FALAS[i++%4]);if(!carona)botao('acao','🚗 Entrar no carro',()=>{carona=n;n.m.visible=false})}
-  if(carona)botao('acao','🚶 Descer passageiro',()=>{if(Math.abs(v)>6)return;const n=carona;carona=null;n.m.visible=true;let q=1e9;for(const r of ruas){const A=nos[r.a],B=nos[r.b],dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz),t=Math.max(0,Math.min(L,((px-A.x)*dx+(pz-A.z)*dz)/L)),k=Math.hypot(A.x+dx*t/L-px,A.z+dz*t/L-pz);if(k<q){q=k;Object.assign(n,{a:r.a,b:r.b,t,w:r.w})}}});
+  if(perto){const n=perto;let i=0;botao('acao','💬 Conversar',ev=>ev.target.textContent=FALAS[i++%4]);if(!carona&&!aPe)botao('acao','🚗 Dar carona',()=>{carona=n;n.m.visible=false})}
+  if(carona&&!aPe)botao('acao','🚶 Descer passageiro',()=>{if(Math.abs(v)>6)return;const n=carona;carona=null;n.m.visible=true;let q=1e9;for(const r of ruas){const A=nos[r.a],B=nos[r.b],dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz),t=Math.max(0,Math.min(L,((px-A.x)*dx+(pz-A.z)*dz)/L)),k=Math.hypot(A.x+dx*t/L-px,A.z+dz*t/L-pz);if(k<q){q=k;Object.assign(n,{a:r.a,b:r.b,t,w:r.w})}}});
 }
 const render=R.render.bind(R);
 R.render=(s,c)=>{
@@ -407,6 +407,91 @@ $('hud').firstElementChild.insertAdjacentHTML('beforeend',' · 🪙 <b id="moeda
 for(const[pai,txt]of[['menu','OFICINA E PERSONALIZAR'],['garagem','PERSONALIZAR']]){const b=document.createElement('button');b.textContent=txt;b.onclick=entrar;$(pai).insertBefore(b,$(pai).lastElementChild)}
 const mapa0=mapa;mapa=function(){mapa0();g2.fillStyle='#3b82f6';g2.fillRect(70+of.x*.23,70+of.z*.23,10,10)};
 gerar(codAtual);trocarCarro();
+</script>
+<script>
+R.shadowMap.type=THREE.PCFSoftShadowMap;
+const gerar1=gerar;gerar=function(c){
+  gerar1(c);
+  const tela=document.createElement('canvas');tela.width=2;tela.height=256;const q=tela.getContext('2d'),gr=q.createLinearGradient(0,0,0,256);
+  const[topo,baixo]=[['#1d6fe0','#cfe9ff'],['#3b8fd6','#d9f2dc'],['#e8772e','#ffe3b0'],['#05020f','#4c1d95']][S.tema];
+  gr.addColorStop(0,topo);gr.addColorStop(.6,baixo);q.fillStyle=gr;q.fillRect(0,0,2,256);cena.background=new THREE.CanvasTexture(tela);cena.fog.color=new THREE.Color(baixo);
+  const nuvens=[],troncos=[],copas=[],zebra=[],flores=[];
+  for(let i=0;i<40;i++){const x=al()*700-350,z=al()*700-350,y=65+al()*30;for(let k=0;k<3;k++)nuvens.push([x+k*7,y+(k==1?2:0),z,12,k==1?8:5,9])}
+  ruas.forEach(({a,b,w})=>{const A=nos[a],B=nos[b],dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz),r=Math.atan2(dx,dz),ux=dx/L,uz=dz/L;
+    const em=(t,l)=>[A.x+ux*t-uz*l,A.z+uz*t+ux*l];
+    for(let t=16;t<L-14;t+=18)for(const s of[-1,1]){const[x,z]=em(t,s*(w/2+3.2));if(Math.hypot(x-of.x,z-of.z)<20)continue;troncos.push([x,1.4,z,.5,2.8,.5]);copas.push([x,3.8,z,1.7,2.4,1.7]);const[fx,fz]=em(t+9,s*(w/2+2.6));flores.push([fx,.4,fz,1.2,.7,1.2])}
+    for(let l=-w/2+1.5;l<w/2-1;l+=2){const[x,z]=em(9,l);zebra.push([x,.16,z,.9,.02,3,r])}});
+  const bola=new THREE.SphereGeometry(1,8,6);
+  if(S.tema!=3)inst(bola,basico('#ffffff'),nuvens);
+  inst(cil,cor(0x6b4423),troncos,true);inst(bola,cor([0x22a447,0x15803d,0x65a30d,0x22d3ee][S.tema]),copas,true);
+  inst(bola,cor(S.tema==3?0xd946ef:0x4ade80),flores);inst(caixa,cor(0xf8fafc),zebra);
+};
+const trocar1=trocarCarro;trocarCarro=function(){
+  trocar1();const velho=meu.children[0].material;
+  if(velho.isMeshLambertMaterial){const m=new THREE.MeshPhongMaterial({color:velho.color,shininess:80,specular:0x999999});meu.children.forEach(p=>{if(p.material==velho)p.material=m})}
+};
+const MIS=[['Dirija 1 km','m',1000,300],['Converse com 3 pessoas','fala',3,300],['Visite a oficina','of',1,200],['Chegue a 100 km/h','vel',100,300],['Dê uma carona de 300 m','car',300,500],['Compre uma peça ou melhoria','compra',1,400],['Passe em 3 pontos verdes','ponto',3,600]];
+S.mis??={i:0,p:0,volta:1};
+document.body.insertAdjacentHTML('beforeend','<div id="missao" style="position:fixed;left:calc(12px + env(safe-area-inset-left));top:92px;width:190px;padding:8px 10px;border-radius:12px;background:#0f172ad9;border:2px solid #facc15;font-size:.8rem;font-weight:800;pointer-events:none" hidden></div>');
+let aviso=0;
+function avancar(tipo,n){
+  const[,t,meta,premio]=MIS[S.mis.i];if(t!=tipo||n<=0)return;
+  S.mis.p=tipo=='vel'?Math.max(S.mis.p,n):S.mis.p+n;
+  if(S.mis.p>=meta){const ganho=premio*S.mis.volta;S.moedas+=ganho;aviso=performance.now()+3000;$('missao').textContent=`✅ Missão cumprida! +🪙 ${ganho}`;bip(880,.3);
+    S.mis.p=0;if(++S.mis.i==MIS.length){S.mis.i=0;S.mis.volta++}}
+  salvar();
+}
+$('acao').addEventListener('click',e=>{const t=e.target.textContent;if(t.includes('Conversar')||FALAS.includes(t))avancar('fala',1)},true);
+const compras=()=>Object.keys(S.tem).length+Object.values(S.tun).reduce((s,t)=>s+t.up.reduce((a,b)=>a+b,0),0);
+let dAnt=0,nAnt=0,cAnt=compras();
+const passo1=passo;passo=function(dt){
+  passo1(dt);const anda=Math.max(0,d-dAnt);dAnt=d;
+  const pontos=nivel-nAnt;nAnt=nivel;
+  avancar('m',pontos>0?Math.max(0,anda-100*pontos):anda);avancar('vel',v*3.6|0);if(carona)avancar('car',Math.max(0,v)*dt);avancar('ponto',pontos);
+};
+const comecar1=comecar;comecar=function(p){comecar1(p);dAnt=nAnt=0};
+$('jogar').onclick=()=>comecar();$('passeio').onclick=()=>comecar(true);
+const render1=R.render;
+R.render=(s,c)=>{
+  if(modo=='oficina'){avancar('of',1);const n=compras();if(n>cAnt)avancar('compra',n-cAnt);cAnt=n}
+  const m=$('missao');m.hidden=modo!='jogo';
+  if(performance.now()>aviso){const[nome,,meta,premio]=MIS[S.mis.i];m.textContent=`🎯 ${nome} · ${Math.min(meta,S.mis.p|0)}/${meta} · 🪙 ${premio*S.mis.volta}`}
+  render1(s,c);
+};
+gerar(codAtual);trocarCarro();
+</script>
+<script>
+let vaga,passos=0;
+const motorista=gente('#111827','#b97d55','#140e0a','#1f2937');motorista.visible=false;cena.add(motorista);
+document.body.insertAdjacentHTML('beforeend','<button id="porta" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));padding:10px 14px;white-space:nowrap"></button>');
+$('porta').onclick=()=>{
+  if(aPe){aPe=false;px=vaga.x;pz=vaga.z;h=camH=vaga.h}
+  else{vaga={x:px,z:pz,h};aPe=true;px-=Math.cos(h)*2.6;pz+=Math.sin(h)*2.6}
+  v=giro=0;estado='';
+};
+const passo2=passo;passo=function(dt){
+  if(!aPe)return passo2(dt);
+  h+=(tec.esq-tec.dir)*2.6*dt;const a=(tec.ace-tec.fre)*7;v=0;
+  px-=Math.sin(h)*a*dt;pz-=Math.cos(h)*a*dt;passos=a?passos+dt*9:0;
+  for(const p of predios){const x=px-p.x,z=pz-p.z,r=p.r+.6;if(Math.abs(x)<r&&Math.abs(z)<r){if(Math.abs(x)>Math.abs(z))px=p.x+Math.sign(x)*r;else pz=p.z+Math.sign(z)*r}}
+  carros.forEach(c=>mover(c,dt));
+};
+const fim2=fim;fim=function(m){aPe=false;fim2(m)};
+const comecar2=comecar;comecar=function(p){aPe=false;comecar2(p)};
+$('jogar').onclick=()=>comecar();$('passeio').onclick=()=>comecar(true);$('sair').onclick=()=>fim('Corrida encerrada.');
+const render2=R.render;
+R.render=(s,c)=>{
+  const b=$('porta'),perto_=aPe&&Math.hypot(px-vaga.x,pz-vaga.z)<6;
+  b.hidden=!(modo=='jogo'&&livre&&(aPe?perto_:Math.abs(v)<3));b.textContent=aPe?'🚗 Entrar no carro':'🚶 Sair do carro';
+  motorista.visible=aPe&&modo=='jogo';
+  if(motorista.visible){
+    meu.position.set(vaga.x,0,vaga.z);meu.rotation.set(0,vaga.h,0);
+    motorista.position.set(px,0,pz);motorista.rotation.y=h+Math.PI;
+    const q=Math.sin(passos)*.6;motorista.membros.forEach((j,i)=>j.rotation.x=[q,-q,-q,q][i]);
+    cam.position.set(px+Math.sin(camH)*7,4.5,pz+Math.cos(camH)*7);cam.lookAt(px,1.5,pz);
+  }
+  render2(s,c);
+};
 </script>
 </body>
 </html>
