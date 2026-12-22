@@ -41,7 +41,7 @@ input{width:9em;text-align:center}
 <div id="hud"><span><b id="dist">0</b> m</span><span>Recorde: <b id="rec">0</b> m</span></div>
 <div id="vento"></div>
 <div id="menu" class="tela">
-<h1>Corrida do Desafio</h1>
+<h1>Corrida do Desafio</h1><b>Versão 4</b>
 <div id="msg">Cada código cria uma cidade e um circuito. Use o <b>mesmo código</b> do seu amigo para competir!</div>
 <label>Código da pista<br><input id="codigo" maxlength="12" autocomplete="off"></label>
 <div class="l" id="temas"></div>
@@ -482,7 +482,7 @@ $('jogar').onclick=()=>comecar();$('passeio').onclick=()=>comecar(true);$('sair'
 const render2=R.render;
 R.render=(s,c)=>{
   const b=$('porta'),perto_=aPe&&Math.hypot(px-vaga.x,pz-vaga.z)<6;
-  b.hidden=!(modo=='jogo'&&livre&&(aPe?perto_:Math.abs(v)<3));b.textContent=aPe?'🚗 Entrar no carro':'🚶 Sair do carro';
+  b.hidden=!(modo=='jogo'&&livre&&(aPe?perto_:Math.abs(v)<3));
   motorista.visible=aPe&&modo=='jogo';
   if(motorista.visible){
     meu.position.set(vaga.x,0,vaga.z);meu.rotation.set(0,vaga.h,0);
@@ -491,6 +491,29 @@ R.render=(s,c)=>{
     cam.position.set(px+Math.sin(camH)*7,4.5,pz+Math.cos(camH)*7);cam.lookAt(px,1.5,pz);
   }
   render2(s,c);
+};
+</script>
+<script>
+$('ace').textContent='▲';$('fre').textContent='▼';$('ace').setAttribute('aria-label','Acelerar');$('fre').setAttribute('aria-label','Frear');
+for(const k of['ace','fre'])$(k).style.fontSize='1.9rem';
+document.body.insertAdjacentHTML('beforeend','<div id="ana" hidden style="position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:#0f172a99;border:3px solid #fff9;touch-action:none"><div id="pino" style="position:absolute;left:33px;top:33px;width:52px;height:52px;border-radius:50%;background:#facc15;pointer-events:none"></div></div>');
+let jx=0,jy=0,dedo=null;
+function solta(){dedo=null;jx=jy=0;$('pino').style.transform=''}
+function mexe(e){if(e.pointerId!==dedo)return;const r=$('ana').getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;const m=Math.max(1,Math.hypot(x,y));jx=x/m;jy=y/m;$('pino').style.transform=`translate(${jx*36}px,${jy*36}px)`}
+$('ana').onpointerdown=e=>{e.preventDefault();dedo=e.pointerId;$('ana').setPointerCapture(dedo);mexe(e)};
+$('ana').onpointermove=mexe;$('ana').onpointerup=$('ana').onpointercancel=$('ana').onlostpointercapture=solta;
+const passo3=passo;passo=function(dt){
+  if(aPe&&(jx||jy)){const l=tec.esq,r=tec.dir,f=tec.ace,t=tec.fre;tec.esq=Math.max(0,-jx);tec.dir=Math.max(0,jx);tec.ace=Math.max(0,-jy);tec.fre=Math.max(0,jy);passo3(dt);Object.assign(tec,{esq:l,dir:r,ace:f,fre:t})}
+  else passo3(dt);
+};
+const render3=R.render;
+R.render=(s,c)=>{
+  render3(s,c);
+  const pe=aPe&&modo=='jogo';
+  if($('ana').hidden==pe){$('ana').hidden=!pe;solta();for(const k in tec)tec[k]=0}
+  $('controles').hidden=modo!='jogo'||aPe;
+  const b=$('porta'),t=aPe?'🚗':'🚶';if(b.textContent!=t){b.textContent=t;b.setAttribute('aria-label',aPe?'Entrar no carro':'Sair do carro')}
+  b.style.fontSize='1.8rem';
 };
 </script>
 </body>
