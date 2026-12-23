@@ -41,7 +41,7 @@ input{width:9em;text-align:center}
 <div id="hud"><span><b id="dist">0</b> m</span><span>Recorde: <b id="rec">0</b> m</span></div>
 <div id="vento"></div>
 <div id="menu" class="tela">
-<h1>Corrida do Desafio</h1><b>Versão 5</b>
+<h1>Corrida do Desafio</h1>
 <div id="msg">Cada código cria uma cidade e um circuito. Use o <b>mesmo código</b> do seu amigo para competir!</div>
 <label>Código da pista<br><input id="codigo" maxlength="12" autocomplete="off"></label>
 <div class="l" id="temas"></div>
@@ -239,7 +239,7 @@ function fim(motivo){
 }
 function passo(dt){
   giro+=(tec.esq-tec.dir-giro)*Math.min(1,dt*9);
-  const quer=tec.fre?-8:tec.ace?30+U(0)*3:livre?0:16;
+  const quer=tec.fre?-8:tec.ace?30+U(0)*3+(S.moto===3?8:S.moto===2?2:0):livre?0:16;
   v+=Math.max(-(35+U(2)*7)*dt,Math.min((14+U(1)*3)*dt,quer-v));
   h+=giro*(2+U(3)*.18)*dt*Math.max(-1,Math.min(1,v/10));
   px=Math.max(-310,Math.min(310,px-Math.sin(h)*v*dt));pz=Math.max(-310,Math.min(310,pz-Math.cos(h)*v*dt));
@@ -383,7 +383,7 @@ function oficina(){
     for(let i=0;i<3;i++){peca(g,verm,2,1.6,1,s*(4+i*2.4),.8,-9);predios.push({x:x+s*12,z:z-7+i*7,r:.5})}
     for(let i=0;i<3;i++)peca(g,pneu,1,1,1,s*10.8,.3+i*.42,5,roda).rotation.z=Math.PI/2}
   for(let i=-10;i<=10;i+=4)predios.push({x:x+i,z:z-10,r:1});
-  const c=document.createElement('canvas');c.width=512;c.height=96;const q=c.getContext('2d');q.fillStyle='#111827';q.fillRect(0,0,512,96);q.fillStyle='#facc15';q.font='900 60px system-ui';q.textAlign='center';q.fillText('🔧 OFICINA',256,70);
+  const c=document.createElement('canvas');c.width=512;c.height=96;const q=c.getContext('2d');q.fillStyle='#111827';q.fillRect(0,0,512,96);q.fillStyle='#facc15';q.font='900 60px system-ui';q.textAlign='center';q.font='900 46px system-ui';q.fillText('GARAGEM · OFICINA',256,65);
   const p=new THREE.Mesh(new THREE.PlaneGeometry(14,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));p.position.set(0,6.5,-9.7);g.add(p);
   const mec=gente('#1f2937','#c68642','#111111','#111827');mec.position.set(-7,0,-4);g.add(mec);
 }
@@ -420,7 +420,6 @@ R.render=(s,c)=>{
   $('moedas').textContent=S.moedas;botoes();render(s,c);
 };
 $('hud').firstElementChild.insertAdjacentHTML('beforeend',' · 🪙 <b id="moedas"></b>');
-for(const[pai,txt]of[['menu','OFICINA E PERSONALIZAR'],['garagem','PERSONALIZAR']]){const b=document.createElement('button');b.textContent=txt;b.onclick=entrar;$(pai).insertBefore(b,$(pai).lastElementChild)}
 const mapa0=mapa;mapa=function(){mapa0();g2.fillStyle='#3b82f6';g2.fillRect(70+of.x*.23,70+of.z*.23,10,10)};
 gerar(codAtual);trocarCarro();
 </script>
@@ -542,6 +541,94 @@ R.render=(s,c)=>{
   if(S.tema<3)cena.fog.color.set(S.tema==2?0xc99a7a:0xcfd3d8);
   render4(s,c);
 };
+</script>
+<script>
+for(const i of['msg','passeio'])$(i).hidden=true;
+$('codigo').parentElement.hidden=true;$('bGar').parentElement.hidden=true;
+$('jogar').textContent='INICIAR';$('jogar').onclick=()=>comecar(true);
+$('oficina').insertBefore($('som'),$('sOf'));$('oficina').insertBefore($('sombra'),$('sOf'));
+const fim4=fim;fim=function(m){const corrida=!livre;fim4(m);$('jogar').textContent='INICIAR';$('msg').hidden=!corrida};
+const comecar4=comecar;comecar=function(p){$('msg').hidden=true;comecar4(p)};
+document.body.insertAdjacentHTML('beforeend','<button id="desafio" class="s" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));white-space:nowrap">🏁 Desafio</button>');
+$('desafio').onclick=()=>comecar();
+let piloto;
+function fazMoto(){
+  const g=new THREE.Group(),c=mat(tun().cor!=null?CAT.cor[1][tun().cor][1]:S.cor),p=mat('#111827'),m=mat('#cbd5e1');
+  for(const z of[-1.15,1.15]){const r=peca(g,p,1,1,1,0,.55,z,roda);r.scale.x=.6;peca(r,m,.45,.6,.12,0,0,0)}
+  peca(g,c,.55,.45,1.5,0,1,-.15);peca(g,p,.45,.18,.9,0,1.15,.75);peca(g,m,.4,.4,.8,0,.65,0);
+  peca(g,m,.12,1,.12,0,1,-1.05).rotation.x=.35;peca(g,p,1,.1,.1,0,1.55,-.85);peca(g,basico('#fff7c2'),.3,.25,.12,0,1.3,-1.15);peca(g,m,.16,.16,1,.35,.55,.9);
+  piloto=gente('#111827','#b97d55','#140e0a','#1f2937');piloto.position.set(0,.3,.35);piloto.rotation.y=Math.PI;
+  piloto.membros.forEach((j,i)=>j.rotation.x=i<2?-1.1:-1.25);g.add(piloto);
+  return g;
+}
+const trocar5=trocarCarro;trocarCarro=function(){if(!S.moto)return trocar5();if(meu)cena.remove(meu);meu=fazMoto();cena.add(meu)};
+const loja5=loja;loja=function(){
+  if(S.moto&&!['cor','up','veic'].includes(aba))aba='veic';
+  const veic=aba=='veic';if(veic)aba='up';loja5();if(veic){aba='veic';$('opcoes').innerHTML='';[...$('abas').children].forEach(b=>b.className='s')}
+  if(S.moto){[...$('abas').children].forEach(b=>b.hidden=!['Pintura','Desempenho'].includes(b.textContent));$('saldo').textContent=`🪙 ${S.moedas} · Moto`}
+  botao('abas','🏍️ Veículo',()=>{aba='veic';loja()},veic?'on':'s');
+  if(!veic)return;
+  const escolhe=(i,moto)=>{S.carro=i;S.moto=moto;salvar();trocarCarro();loja()};
+  MODELOS.forEach(([nome,meta],i)=>botao('opcoes',S.best>=meta?nome:`${nome} 🔒 recorde ${meta} m`,()=>{if(S.best>=meta)escolhe(i,false)},!S.moto&&S.carro==i?'on':'s'));
+  botao('opcoes','🏍️ Moto',()=>escolhe(S.carro,true),S.moto?'on':'s');
+};
+const oficina5=oficina;
+const gerar5=gerar;gerar=function(c){
+  gerar5(c);const g=new THREE.Group();g.position.set(of.x,0,of.z);mundo.add(g);
+  peca(g,mat('#374151'),25,.5,20.5,0,8.3,0);peca(g,mat('#facc15'),25,.8,.5,0,7.8,10);
+  for(const s of[-1,1]){peca(g,mat('#dc2626'),1.2,8,1.2,s*11.8,4,10);predios.push({x:of.x+s*11.8,z:of.z+10,r:.7})}
+};
+const mapa5=mapa;mapa=function(){
+  mapa5();const x=75+of.x*.23,y=75+of.z*.23;g2.fillStyle='#facc15';g2.beginPath();g2.arc(x,y,12,0,7);g2.fill();g2.font='15px system-ui';g2.textAlign='center';g2.textBaseline='middle';g2.fillText('🔧',x,y);
+};
+const render5=R.render;
+R.render=(s,c)=>{
+  $('desafio').hidden=!(modo=='jogo'&&livre&&!aPe);
+  if(S.moto){if(piloto)piloto.visible=!aPe;if(modo=='jogo'&&!aPe)meu.rotation.z=(tec.esq-tec.dir)*.3*Math.min(1,Math.abs(v)/10)}
+  render5(s,c);
+};
+gerar(codAtual);trocarCarro();
+</script>
+<script>
+let eixo,rodas=[],grau=false,ang=0,tG=0;
+function fazMoto2(tipo){
+  const g=new THREE.Group(),corpo=new THREE.Group();eixo=new THREE.Group();eixo.position.set(0,.55,1.15);corpo.position.set(0,-.55,-1.15);eixo.add(corpo);g.add(eixo);
+  const c=mat(tun().cor!=null?CAT.cor[1][tun().cor][1]:S.cor),p=mat('#111827'),m=mat('#cbd5e1'),br=mat('#f8fafc'),cross=tipo==2;
+  rodas=[-1.15,1.15].map(z=>{const r=peca(corpo,p,1,1,1,0,.55,z,roda);r.scale.x=cross?.55:z>0?.9:.6;for(const k of[0,1,2])peca(r,m,.45,.75,.07,0,0,0).rotation.x=k*Math.PI/3;return r});
+  peca(corpo,mat('#6b7280'),.45,.45,.8,0,.7,0);peca(corpo,m,.18,.18,1,.33,cross?1:.55,.8);
+  for(const x of[-.2,.2])peca(corpo,cross?mat('#d4a017'):m,.09,1.25,.09,x,1.05,-1.02).rotation.x=.38;
+  if(cross){
+    peca(corpo,c,.5,.4,.8,0,1.2,-.3);peca(corpo,p,.36,.16,1.3,0,1.45,.45);peca(corpo,c,.45,.1,.8,0,1.38,1.2).rotation.x=-.2;peca(corpo,c,.4,.1,.8,0,1.3,-1.25).rotation.x=.12;
+    peca(corpo,br,.45,.45,.1,0,1.55,-.92);peca(corpo,p,1.2,.09,.09,0,1.85,-.75);for(const x of[-.27,.27])peca(corpo,br,.05,.3,.6,x,1.2,.55);
+  }else{
+    peca(corpo,c,.62,.7,.75,0,.95,-.65);peca(corpo,c,.55,.35,.7,0,1.3,-.1);peca(corpo,c,.64,.25,1.1,0,.6,-.2);peca(corpo,c,.5,.4,.45,0,1.35,-.98).rotation.x=.4;
+    peca(corpo,mat('#1e3a5f'),.4,.35,.06,0,1.68,-.9).rotation.x=.7;for(const x of[-.14,.14])peca(corpo,basico('#fff7c2'),.16,.1,.06,x,1.33,-1.24);
+    peca(corpo,p,.4,.14,.6,0,1.22,.5);peca(corpo,c,.34,.25,.65,0,1.38,1).rotation.x=-.3;peca(corpo,br,.66,.12,.8,0,.95,-.6);peca(corpo,p,.85,.08,.08,0,1.4,-.75);
+  }
+  piloto=gente(cross?'#dc2626':'#111827','#b97d55','#140e0a','#1f2937');piloto.position.set(0,cross?.6:.4,.3);piloto.rotation.set(cross?0:-.3,Math.PI,0,'YXZ');
+  piloto.membros.forEach((j,i)=>j.rotation.x=i<2?(cross?-1:-1.4):-1.2);peca(piloto,cross?c:p,.66,.55,.66,0,2.35,0);corpo.add(piloto);
+  return g;
+}
+const trocar6=trocarCarro;trocarCarro=function(){
+  eixo=null;rodas=[];if(S.moto!==2&&S.moto!==3)return trocar6();
+  if(meu)cena.remove(meu);meu=fazMoto2(S.moto);cena.add(meu);
+};
+const loja6=loja;loja=function(){
+  loja6();if(aba!='veic')return;
+  if(S.moto===2||S.moto===3)[...$('opcoes').children].at(-1).className='s';
+  for(const[n,t]of[['🏍️ Cross 450',2],['🏍️ Esportiva 1000',3]])botao('opcoes',n,()=>{S.moto=t;salvar();trocarCarro();loja()},S.moto===t?'on':'s');
+};
+document.body.insertAdjacentHTML('beforeend','<button id="grau" hidden aria-label="Dar grau" style="position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;font-size:1.9rem;touch-action:none;padding:0">⤴</button>');
+$('grau').onpointerdown=e=>{e.preventDefault();grau=true;$('grau').setPointerCapture(e.pointerId)};
+$('grau').onpointerup=$('grau').onpointercancel=$('grau').onlostpointercapture=()=>grau=false;
+const render6=R.render;
+R.render=(s,c)=>{
+  const t=performance.now(),dt=Math.min(.05,(t-tG)/1000);tG=t;
+  const pode=!!S.moto&&modo=='jogo'&&!aPe;$('grau').hidden=!pode;if(!pode)grau=false;
+  render6(s,c);
+  if(eixo){ang+=((grau&&v>3?.75:0)-ang)*Math.min(1,dt*6);eixo.rotation.x=ang;rodas.forEach(r=>r.rotation.x-=v*dt/.55)}
+};
+trocarCarro();
 </script>
 </body>
 </html>
