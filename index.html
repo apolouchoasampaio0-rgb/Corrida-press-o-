@@ -701,5 +701,19 @@ const trocar8=trocarCarro;trocarCarro=function(){
 sol.color.set(0xffd9a0);sol.intensity=1.15;sol.shadow.mapSize.set(2048,2048);if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null}
 gerar(codAtual);trocarCarro();
 </script>
+<script>
+document.body.insertAdjacentHTML('beforeend',`<style>#desafio{display:none!important}
+#cel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:250px;height:min(340px,92vh);background:#0f172a;border:8px solid #000;border-radius:30px;padding:12px;z-index:20;color:#fff;text-align:center;overflow:auto;box-shadow:0 10px 40px #000a}
+#cel button{margin:4px}#apps{display:flex;justify-content:center;flex-wrap:wrap}#apps button{width:64px;height:64px;border-radius:16px;font-size:1.7rem;padding:0}#telaCel{margin:8px 0;font-weight:700;font-size:.9rem}#telaCel canvas{width:180px;height:180px;border-radius:12px}</style>
+<button id="abrirCel" hidden aria-label="Abrir celular" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));font-size:1.6rem;padding:6px 14px">📱</button>
+<div id="cel" hidden><div id="hora"></div><div id="apps"><button id="apDes" aria-label="Desafio">🏁</button><button id="apMis" aria-label="Missões">🎯</button><button id="apMap" aria-label="Mapa">🗺️</button></div><div id="telaCel"></div><button id="fecharCel">✕ Fechar</button></div>`);
+$('abrirCel').onclick=()=>{$('cel').hidden=false;$('telaCel').textContent='Desafio · Missões · Mapa';$('hora').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+$('fecharCel').onclick=()=>$('cel').hidden=true;
+$('apDes').onclick=()=>{$('telaCel').innerHTML='<p>Corrida contra o tempo. Quer começar?</p><button id="vai">▶ Começar</button>';$('vai').onclick=()=>{$('cel').hidden=true;comecar()}};
+$('apMis').onclick=()=>{const[n,,meta,premio]=MIS[S.mis.i];$('telaCel').textContent=`🎯 ${n} · ${Math.min(meta,S.mis.p|0)}/${meta} · 🪙 ${premio*S.mis.volta}`};
+$('apMap').onclick=()=>{const c=document.createElement('canvas'),o=g2.canvas;c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0);$('telaCel').innerHTML='';$('telaCel').append(c)};
+const render10=R.render;
+R.render=(s,c)=>{render10(s,c);const pode=modo=='jogo'&&livre;$('abrirCel').hidden=!pode;if(!pode)$('cel').hidden=true};
+</script>
 </body>
 </html>
